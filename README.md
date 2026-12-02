@@ -14,7 +14,7 @@ A collection of privacy-first, browser-native tools for biotechnology research. 
 
 **1. Gel Chromatography Analysis System** — [gel-chromatography-analysis/](gel-chromatography-analysis/)
 
-Extract absorbance from tube-array photographs via image processing, automatically generate elution curves, and compute $V_0$, $V_i$, $V_e$, $K_{av}$. Double-click the HTML file to run offline in any browser.
+Trace elution curves from photos of multiple rows of collection tubes. Draw one sampling box per tube, compare RGB channel and color-difference curves, and click a candidate peak to inspect the original tube images. Open the downloaded HTML file in a browser for offline use, with PNG chart and CSV data export.
 
 **2. Scientific Image Annotator** — [scientific-annotator/](scientific-annotator/)
 
@@ -29,7 +29,7 @@ python run.py
 
 | Tool | Core Technologies |
 |------|-------------------|
-| Gel Chromatography Analysis | HTML5 Canvas + Chart.js + Tailwind CSS |
+| Gel Chromatography Analysis | HTML, CSS, JavaScript, Canvas 2D |
 | Scientific Image Annotator | HTML5 Canvas + Fabric.js 5 + ES Modules |
 
 ---
@@ -42,7 +42,7 @@ python run.py
 
 **1. 凝胶层析分析系统** — [gel-chromatography-analysis/](gel-chromatography-analysis/)
 
-通过上传试管阵列照片提取吸光度，自动绘制洗脱曲线，计算 $V_0$、$V_i$、$V_e$、$K_{av}$ 等关键生化参数。双击 HTML 文件即可在浏览器中离线使用。
+导入多排试管照片，逐管框选取样区，切换 RGB 通道与颜色差分洗脱曲线，并点击候选峰回查对应试管原图。下载 HTML 文件后即可在浏览器中离线使用，支持导出 PNG 曲线图和逐管 CSV 数据。
 
 **2. 科研图像图注编辑器** — [scientific-annotator/](scientific-annotator/)
 
@@ -57,7 +57,7 @@ python run.py
 
 | 工具 | 核心技术 |
 |------|----------|
-| 凝胶层析分析系统 | HTML5 Canvas + Chart.js + Tailwind CSS |
+| 凝胶层析分析系统 | HTML, CSS, JavaScript, Canvas 2D |
 | 图像图注编辑器 | HTML5 Canvas + Fabric.js 5 + ES Modules |
 
 ---
