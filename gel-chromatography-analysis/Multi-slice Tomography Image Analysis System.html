@@ -208,10 +208,10 @@
                     <div class="fields">
                         <label>单管体积 (mL)<input id="tube-volume" type="number" min="0" step="any" placeholder="可选"></label>
                         <label>分管前累计体积 (mL)<input id="offset" type="number" min="0" step="any" value="0"></label>
-                        <label>柱床体积 (mL)<input id="bed-volume" type="number" min="0" step="any" placeholder="可选"></label>
                         <label>外水体积标记物<select id="marker"></select></label>
+                        <label>总渗透体积标记物<select id="permeation-marker"></select></label>
                     </div>
-                    <small class="help">输入单管体积后，横轴可按分管前累计体积和管号换算为洗脱体积。</small>
+                    <small class="help">横轴从分管前累计体积起算，各管取收集区间的中点。选定总渗透体积标记物后，以其峰位确定 Vₜ。</small>
                 </details>
             </form>
         </div>
@@ -285,7 +285,9 @@
         let selectedPeak = null;
 
         const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
-        const number = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 }).format;
+        const formatVolume = new Intl.NumberFormat('zh-CN', {
+            minimumFractionDigits: 2, maximumFractionDigits: 6
+        }).format;
         const seriesTitle = series => `${series.metric} · ${series.name}`;
         const tubeRange = (first, last) => first === last ? `第 ${first + 1} 管` : `第 ${first + 1}–${last + 1} 管`;
 
@@ -590,11 +592,13 @@
         }
 
         function updateMarkers() {
-            const marker = byId('marker');
-            const previous = marker.value;
             const series = readSeries();
-            marker.replaceChildren(new Option('不计算', ''), ...series.map(item => new Option(item.name, item.id)));
-            marker.value = series.some(item => item.id === previous) ? previous : '';
+            for (const id of ['marker', 'permeation-marker']) {
+                const marker = byId(id);
+                const previous = marker.value;
+                marker.replaceChildren(new Option('不计算', ''), ...series.map(item => new Option(item.name, item.id)));
+                marker.value = series.some(item => item.id === previous) ? previous : '';
+            }
         }
 
         function addSeries(name, channel, color) {
@@ -785,8 +789,7 @@
 
             const tubeVolume = optionalNumber('tube-volume', true);
             const offset = optionalNumber('offset', false) ?? 0;
-            const bedVolume = optionalNumber('bed-volume', true);
-            if (tubeVolume === null && (offset > 0 || bedVolume !== null)) throw new Error('请先填入实测单管体积。');
+            if (tubeVolume === null && offset > 0) throw new Error('请先填入实测单管体积。');
             if (tubeVolume !== null && !Number.isFinite(offset + 200 * rows.length * tubeVolume)) {
                 throw new Error('洗脱体积超出计算范围。');
             }
@@ -812,8 +815,12 @@
             };
             const window = Number(byId('smoothing').value);
             const normalized = byId('signal-scale').value === 'normalized';
-            const volumes = tubeVolume === null ? null : samples.map((_, i) => offset + (i + 1) * tubeVolume);
-            const data = { samples, profiles, configurations, normalized, reference, volumes, bedVolume, window, marker: byId('marker').value };
+            const volumeAxis = tubeVolume === null ? null : { start: offset, span: samples.length * tubeVolume };
+            const volumes = tubeVolume === null ? null : samples.map((_, i) => offset + (i + .5) * tubeVolume);
+            const data = {
+                samples, profiles, configurations, normalized, reference, volumes, volumeAxis, window,
+                marker: byId('marker').value, permeationMarker: byId('permeation-marker').value
+            };
             return setMode(data, byId('analysis-mode').value);
         }
 
@@ -896,6 +903,29 @@
             preview.scrollIntoView({ block: 'nearest' });
         }
 
+        function describeVolumes(data) {
+            if (!data.volumes) return '';
+            const volumeAtPeak = marker => {
+                const peak = data.series.find(curve => curve.id === marker)?.peak;
+                return peak ? data.volumes[peak.index] : null;
+            };
+            const outer = volumeAtPeak(data.marker);
+            const total = volumeAtPeak(data.permeationMarker);
+            const summary = [];
+            if (data.marker) {
+                summary.push(outer === null ? '外水体积标记物未检出峰位。' : `外水体积 V₀ ${formatVolume(outer)} mL`);
+            }
+            if (data.permeationMarker) {
+                summary.push(total === null ? '总渗透体积标记物未检出峰位。' : `总渗透体积 Vₜ ${formatVolume(total)} mL`);
+            }
+            if (outer !== null && total !== null) {
+                summary.push(total > outer
+                    ? `内水体积 Vᵢ ${formatVolume(total - outer)} mL`
+                    : '总渗透体积须大于外水体积，请核对标记峰。');
+            }
+            return summary.join('　');
+        }
+
         function showResult(data) {
             clearPeakPreview();
             byId('legend').replaceChildren(...data.series.map(curve => {
@@ -925,28 +955,36 @@
                     peaks.append(entry);
                 }
                 row.append(label, peaks);
-                if (data.volumes) row.append(element('td', curve.peak === null ? '—' : `${number(data.volumes[curve.peak.index])} mL`));
+                if (data.volumes) row.append(element('td', curve.peak === null ? '—' : `${formatVolume(data.volumes[curve.peak.index])} mL`));
                 return row;
             }));
 
-            const marker = data.series.find(curve => curve.id === data.marker);
-            let bedSummary = '';
-            if (marker && marker.peak !== null && data.volumes) {
-                const outer = data.volumes[marker.peak.index];
-                bedSummary = `外水体积 V₀  ${number(outer)} mL`;
-                if (data.bedVolume !== null) {
-                    bedSummary += data.bedVolume >= outer
-                        ? `　内水体积 Vᵢ  ${number(data.bedVolume - outer)} mL`
-                        : '　柱床体积小于 V₀，请核对体积与标记峰。';
-                }
-            }
-
-            showStatus('bed-result', bedSummary);
+            showStatus('bed-result', describeVolumes(data));
             showStatus('analysis-status', `${data.samples.length} 管 · ${data.reference.label}`);
             byId('empty').hidden = true;
             byId('output').hidden = false;
             byId('hover').textContent = '';
             refreshChart();
+        }
+
+        function volumeTicks(axis, width, labelWidth) {
+            const interval = 2;
+            const tolerance = Math.min(1e-8, axis.span * (4 * Number.EPSILON));
+            const lastGridTick = Math.floor((axis.span + tolerance) / interval);
+            const remaining = axis.span - lastGridTick * interval;
+            const last = remaining < 1 - tolerance ? lastGridTick - 1 : lastGridTick;
+            // Keep the 2 mL grid and thin marks and labels only when the display has insufficient space.
+            const markStride = Math.max(1, Math.ceil(last / Math.max(1, Math.floor(width / 2))));
+            const labelStride = Math.max(1, Math.ceil(last / markStride / Math.max(1, Math.floor(width / labelWidth))));
+            const ticks = Array.from({ length: Math.max(0, Math.floor(last / markStride) + 1) }, (_, i) => {
+                const distance = i * markStride * interval;
+                return {
+                    fraction: distance / axis.span,
+                    label: i % labelStride === 0 ? formatVolume(axis.start + distance) : ''
+                };
+            });
+            ticks.push({ fraction: 1, label: formatVolume(axis.start + axis.span) });
+            return ticks;
         }
 
         function drawChart(canvas, width, height, scale, data, hoverIndex = null, exported = false) {
@@ -962,10 +1000,29 @@
 
             const signalTitle = data.mode === 'difference' ? '颜色差分' : '图像信号';
             const yTitle = data.normalized ? `归一化${signalTitle}` : `对数${signalTitle}`;
-            const xTitle = data.volumes ? '洗脱体积 (mL)' : '收集管号';
+            const xTitle = data.volumeAxis ? '洗脱体积 (mL)' : '收集管号';
             const left = 53;
             const right = width - 21;
-            const bottom = height - 47;
+            const plotWidth = right - left;
+            const axis = data.volumeAxis;
+            let volumeLabels = null;
+            let endpointOffset = 0;
+            if (axis) {
+                const labelWidth = Math.max(
+                    ctx.measureText(formatVolume(axis.start)).width,
+                    ctx.measureText(formatVolume(axis.start + axis.span)).width
+                ) + 9;
+                volumeLabels = volumeTicks(axis, plotWidth, labelWidth);
+                const labeled = volumeLabels.filter(tick => tick.label);
+                const previous = labeled.at(-2);
+                const endpoint = labeled.at(-1);
+                if (previous) {
+                    const gap = (1 - previous.fraction) * plotWidth;
+                    const halfWidths = (ctx.measureText(previous.label).width + ctx.measureText(endpoint.label).width) / 2;
+                    if (gap < halfWidths + 5) endpointOffset = 14;
+                }
+            }
+            const bottom = height - 47 - endpointOffset;
             let top = 32;
 
             if (exported) {
@@ -991,11 +1048,13 @@
                 (max, curve) => curve.display.reduce((value, point) => Math.max(value, point), max), 0
             );
             const maxY = data.normalized ? 1 : Math.max(.05, Math.ceil(maxSignal * 20) / 20);
-            const x = i => count <= 1 ? (left + right) / 2 : left + (right - left) * i / (count - 1);
+            const step = plotWidth / (data.volumeAxis ? count : Math.max(1, count - 1));
+            const x = i => data.volumeAxis || count === 1
+                ? left + step * (i + .5)
+                : left + step * i;
             const y = value => bottom - (bottom - top) * value / maxY;
 
             if (!exported && selectedPeak) {
-                const step = (right - left) / Math.max(1, count - 1);
                 const startX = Math.max(left, x(selectedPeak.first) - step / 2);
                 const endX = Math.min(right, x(selectedPeak.last) + step / 2);
                 ctx.fillStyle = `${selectedPeak.color}20`;
@@ -1019,11 +1078,23 @@
                 ctx.fillText(value.toFixed(data.normalized ? 1 : 2), left - 8, pos);
             }
             ctx.textAlign = 'center';
-            const ticks = Math.min(Math.max(2, Math.floor((right - left) / (data.volumes ? 75 : 50))), count);
-            for (let i = 0; i < ticks; i++) {
-                const index = ticks === 1 ? 0 : Math.round(i * (count - 1) / (ticks - 1));
-                const label = data.volumes ? number(data.volumes[index]) : String(index + 1);
-                ctx.fillText(label, x(index), bottom + 16);
+            if (volumeLabels) {
+                ctx.strokeStyle = '#8da2af';
+                ctx.beginPath();
+                for (const tick of volumeLabels) {
+                    const position = left + tick.fraction * plotWidth;
+                    ctx.moveTo(position, bottom);
+                    ctx.lineTo(position, bottom + 4);
+                    const rowOffset = tick.fraction === 1 ? endpointOffset : 0;
+                    if (tick.label) ctx.fillText(tick.label, position, bottom + 16 + rowOffset);
+                }
+                ctx.stroke();
+            } else {
+                const ticks = Math.min(Math.max(2, Math.floor(plotWidth / 50)), count);
+                for (let i = 0; i < ticks; i++) {
+                    const index = ticks === 1 ? 0 : Math.round(i * (count - 1) / (ticks - 1));
+                    ctx.fillText(String(index + 1), x(index), bottom + 16);
+                }
             }
             if (hoverIndex !== null) {
                 ctx.strokeStyle = '#8298a5';
@@ -1123,9 +1194,12 @@
         chart.addEventListener('pointermove', event => {
             if (!result || !chartBounds || dirty) return;
             const { left, right } = chartBounds;
-            const fraction = (event.clientX - chart.getBoundingClientRect().left - left) / (right - left);
-            const index = Math.round(Math.max(0, Math.min(1, fraction)) * (result.samples.length - 1));
-            const volume = result.volumes ? `（${number(result.volumes[index])} mL）` : '';
+            const fraction = Math.max(0, Math.min(1, (event.clientX - chart.getBoundingClientRect().left - left) / (right - left)));
+            const last = result.samples.length - 1;
+            const index = result.volumeAxis
+                ? Math.min(last, Math.floor(fraction * result.samples.length))
+                : Math.round(fraction * last);
+            const volume = result.volumes ? `（${formatVolume(result.volumes[index])} mL）` : '';
             byId('hover').textContent = [
                 `第 ${index + 1} 管${volume}`,
                 ...result.series.map(curve => `${curve.name} ${curve.display[index].toFixed(3)}`)

@@ -56,23 +56,26 @@ The peak range combines the neighboring tubes near the top of the curve with pea
 | Setting | Meaning |
 | --- | --- |
 | Volume per tube | The measured volume collected in each numbered tube, in mL. |
-| Volume collected before tube 1 | The volume already collected when numbered fraction collection started, in mL. |
-| Bed volume | The gel bed volume, in mL. Enter it to calculate V<sub>i</sub> after a marker has been selected. |
-| Void-volume marker | Select the curve whose reported peak is used to determine V<sub>0</sub>. |
+| Volume collected before tube 1 | The volume already collected when numbered fraction collection started, in mL. The volume axis starts here. |
+| Void-volume marker | Optional. Select the curve whose reported peak represents the void volume V<sub>0</sub>. |
+| Total permeation volume marker | Optional. Select the curve for the fully permeating marker. Its reported peak gives the total permeation volume V<sub>t</sub>. |
 
-For tube *n*, add the volume collected before tube 1, V<sub>pre</sub>, to *n* times the measured volume per tube, V<sub>tube</sub>.
+With a volume per tube entered, the table, plot, and CSV use the midpoint of each tube’s collection interval. For tube *n*, count from 1. V<sub>pre</sub> is the volume collected before tube 1, V<sub>tube</sub> is the volume per tube, and *N* is the total number of tubes.
 
 ```math
-V_n = V_{\mathrm{pre}} + n V_{\mathrm{tube}}
+\begin{aligned}
+V_n &= V_{\mathrm{pre}} + \left(n-\frac{1}{2}\right)V_{\mathrm{tube}},\\
+V_{\mathrm{end}} &= V_{\mathrm{pre}} + N V_{\mathrm{tube}}.
+\end{aligned}
 ```
 
-The marker’s peak volume gives V<sub>0</sub>. With the bed volume V<sub>t</sub>, the software calculates the inner volume V<sub>i</sub>.
+For example, with 1.00 mL collected before tube 1 and 0.20 mL per tube, tube 5 collects 1.80–2.00 mL and is plotted at 1.90 mL. The axis ends at the end of collection for the last tube. Regular ticks follow a 2.00 mL grid from V<sub>pre</sub>. The endpoint is always labeled. When it falls less than 1.00 mL after the preceding regular tick, that tick is omitted. An endpoint on the regular grid is labeled once.
+
+When both marker peaks are available and V<sub>t</sub> exceeds V<sub>0</sub>, the tool reports the inner volume V<sub>i</sub> as their difference.
 
 ```math
 V_i = V_t - V_0
 ```
-
-For example, with 1.00 mL collected before tube 1 and 0.20 mL per tube, tube 5 corresponds to 2.00 mL.
 
 For comparable readings across photographs, keep lighting, exposure, and white balance consistent. Use the curves to compare elution trends and candidate peak positions, and use the source crops to check tube-wall artifacts and overlapping color responses.
 
@@ -130,23 +133,26 @@ S_c = \log_{10}\!\left(\frac{I_{0,c}}{I_c}\right)
 | 设置 | 含义 |
 | --- | --- |
 | 单管体积 | 每支编号试管实际收集的体积，单位为 mL。 |
-| 分管前累计体积 | 开始收集第 1 管之前已收集的体积，单位为 mL。 |
-| 柱床体积 | 凝胶柱床的体积，单位为 mL。选定标记物后可据此计算内水体积。 |
-| 外水体积标记物 | 选择用于确定外水体积 V<sub>0</sub> 的曲线。 |
+| 分管前累计体积 | 开始收集第 1 管之前已收集的体积，单位为 mL，也是体积轴的起点。 |
+| 外水体积标记物 | 可选。指定标记物曲线，取其峰顶对应的洗脱体积作为外水体积 V<sub>0</sub>。 |
+| 总渗透体积标记物 | 可选。指定全渗透标记物的曲线，取其峰顶对应的洗脱体积作为总渗透体积 V<sub>t</sub>。 |
 
-第 *n* 管的洗脱体积等于分管前累计体积 V<sub>pre</sub> 加上 *n* 倍单管体积 V<sub>tube</sub>。
+填入单管体积后，曲线、峰位表和 CSV 均以各管收集区间的中点表示洗脱体积。第 *n* 管从 1 开始计数，V<sub>pre</sub> 为分管前累计体积，V<sub>tube</sub> 为单管体积，*N* 为总管数。
 
 ```math
-V_n = V_{\mathrm{pre}} + n V_{\mathrm{tube}}
+\begin{aligned}
+V_n &= V_{\mathrm{pre}} + \left(n-\frac{1}{2}\right)V_{\mathrm{tube}},\\
+V_{\mathrm{end}} &= V_{\mathrm{pre}} + N V_{\mathrm{tube}}.
+\end{aligned}
 ```
 
-选定标记物后，软件取其峰顶对应的洗脱体积作为 V<sub>0</sub>。填入柱床体积 V<sub>t</sub> 后可计算内水体积 V<sub>i</sub>。
+例如，分管前累计体积为 1.00 mL、单管体积为 0.20 mL 时，第 5 管收集的区间为 1.80–2.00 mL，绘图位置为中点 1.90 mL。横轴右端对应最后一管收集结束时的累计体积。常规刻度从 V<sub>pre</sub> 起每隔 2.00 mL 设置，终点始终标出。终点距前一个常规刻度小于 1.00 mL 时，省略该常规刻度。终点与常规刻度重合时只标一次。
+
+当两个标记物均检出峰位且 V<sub>t</sub> 大于 V<sub>0</sub> 时，软件以两者之差计算内水体积 V<sub>i</sub>。
 
 ```math
 V_i = V_t - V_0
 ```
-
-例如，分管前累计体积为 1.00 mL，单管体积为 0.20 mL，则第 5 管对应 2.00 mL。
 
 分排拍摄时尽量保持光照、曝光和白平衡一致。曲线适合比较洗脱趋势和候选峰位，原图裁剪可用于检查管壁反光和不同组分的颜色响应重叠。
 
