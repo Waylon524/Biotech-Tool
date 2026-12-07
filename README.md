@@ -14,7 +14,7 @@ A collection of privacy-first, browser-native tools for biotechnology research. 
 
 **1. Gel Chromatography Analysis System** — [gel-chromatography-analysis/](gel-chromatography-analysis/)
 
-Trace elution curves from photos of multiple rows of collection tubes. Draw one sampling box per tube, compare RGB channel and color-difference curves, and click a candidate peak to inspect the original tube images. Plot tube midpoints on a volume axis with an explicit endpoint, and use marker peaks to estimate void and total permeation volumes. Open the downloaded HTML file in a browser for offline use, with PNG chart and CSV data export.
+Trace elution curves from photos of multiple rows of collection tubes. Draw one sampling box per tube, compare RGB channel and color-difference curves, and click a candidate peak to inspect the original tube images. Plot tube midpoints on a volume axis with an explicit endpoint, and use marker peaks to estimate the void volume and bed volume. Open the downloaded HTML file in a browser for offline use, with PNG chart and CSV data export.
 
 **2. Scientific Image Annotator** — [scientific-annotator/](scientific-annotator/)
 
@@ -42,7 +42,7 @@ python run.py
 
 **1. 凝胶层析分析系统** — [gel-chromatography-analysis/](gel-chromatography-analysis/)
 
-导入多排试管照片，逐管框选取样区，切换 RGB 通道与颜色差分洗脱曲线，并点击候选峰回查对应试管原图。洗脱体积按各管收集区间的中点绘制，横轴标注终点，并支持从指定标记峰计算外水体积和总渗透体积。下载 HTML 文件后即可在浏览器中离线使用，支持导出 PNG 曲线图和逐管 CSV 数据。
+导入多排试管照片，逐管框选取样区，切换 RGB 通道与颜色差分洗脱曲线，并点击候选峰回查对应试管原图。洗脱体积按各管收集区间的中点绘制，横轴标注终点，并支持从指定标记峰估算外水体积和柱床体积。下载 HTML 文件后即可在浏览器中离线使用，支持导出 PNG 曲线图和逐管 CSV 数据。
 
 **2. 科研图像图注编辑器** — [scientific-annotator/](scientific-annotator/)
 

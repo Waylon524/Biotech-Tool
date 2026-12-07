@@ -916,12 +916,12 @@
                 summary.push(outer === null ? '外水体积标记物未检出峰位。' : `外水体积 V₀ ${formatVolume(outer)} mL`);
             }
             if (data.permeationMarker) {
-                summary.push(total === null ? '柱床体积标识物未检出峰位。' : `总渗透体积 Vₜ ${formatVolume(total)} mL`);
+                summary.push(total === null ? '柱床体积标识物未检出峰位。' : `柱床体积 Vₜ ${formatVolume(total)} mL`);
             }
             if (outer !== null && total !== null) {
                 summary.push(total > outer
                     ? `内水体积 Vᵢ ${formatVolume(total - outer)} mL`
-                    : '总渗透体积须大于外水体积，请核对标记峰。');
+                    : '柱床体积须大于外水体积，请核对标记峰。');
             }
             return summary.join('　');
         }

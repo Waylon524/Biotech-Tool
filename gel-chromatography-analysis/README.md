@@ -58,7 +58,7 @@ The peak range combines the neighboring tubes near the top of the curve with pea
 | Volume per tube | The measured volume collected in each numbered tube, in mL. |
 | Volume collected before tube 1 | The volume already collected when numbered fraction collection started, in mL. The volume axis starts here. |
 | Void-volume marker | Optional. Select the curve whose reported peak represents the void volume V<sub>0</sub>. |
-| Bed-volume marker | Optional. Select the curve for the fully permeating marker. Its reported peak gives the total permeation volume V<sub>t</sub>. |
+| Bed-volume marker | Optional. Select the curve for the fully permeating marker. The tool uses the elution volume at its reported peak as the bed-volume estimate V<sub>t</sub>. |
 
 With a volume per tube entered, the table, plot, and CSV use the midpoint of each tube’s collection interval. For tube *n*, count from 1. V<sub>pre</sub> is the volume collected before tube 1, V<sub>tube</sub> is the volume per tube, and *N* is the total number of tubes.
 
@@ -135,7 +135,7 @@ S_c = \log_{10}\!\left(\frac{I_{0,c}}{I_c}\right)
 | 单管体积 | 每支编号试管实际收集的体积，单位为 mL。 |
 | 分管前累计体积 | 开始收集第 1 管之前已收集的体积，单位为 mL，也是体积轴的起点。 |
 | 外水体积标记物 | 可选。指定标记物曲线，取其峰顶对应的洗脱体积作为外水体积 V<sub>0</sub>。 |
-| 柱床体积标识物 | 可选。指定全渗透标记物的曲线，取其峰顶对应的洗脱体积作为总渗透体积 V<sub>t</sub>。 |
+| 柱床体积标识物 | 可选。指定全渗透标记物的曲线，以其峰顶对应的洗脱体积估算柱床体积 V<sub>t</sub>。 |
 
 填入单管体积后，曲线、峰位表和 CSV 均以各管收集区间的中点表示洗脱体积。第 *n* 管从 1 开始计数，V<sub>pre</sub> 为分管前累计体积，V<sub>tube</sub> 为单管体积，*N* 为总管数。
 
