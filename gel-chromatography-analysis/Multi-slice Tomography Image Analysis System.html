@@ -209,9 +209,9 @@
                         <label>单管体积 (mL)<input id="tube-volume" type="number" min="0" step="any" placeholder="可选"></label>
                         <label>分管前累计体积 (mL)<input id="offset" type="number" min="0" step="any" value="0"></label>
                         <label>外水体积标记物<select id="marker"></select></label>
-                        <label>总渗透体积标记物<select id="permeation-marker"></select></label>
+                        <label>柱床体积标识物<select id="permeation-marker"></select></label>
                     </div>
-                    <small class="help">横轴从分管前累计体积起算，各管取收集区间的中点。选定总渗透体积标记物后，以其峰位确定 Vₜ。</small>
+                    <small class="help">横轴从分管前累计体积起算，各管取收集区间的中点。以柱床体积标识物的峰位确定 Vₜ。</small>
                 </details>
             </form>
         </div>
@@ -916,7 +916,7 @@
                 summary.push(outer === null ? '外水体积标记物未检出峰位。' : `外水体积 V₀ ${formatVolume(outer)} mL`);
             }
             if (data.permeationMarker) {
-                summary.push(total === null ? '总渗透体积标记物未检出峰位。' : `总渗透体积 Vₜ ${formatVolume(total)} mL`);
+                summary.push(total === null ? '柱床体积标识物未检出峰位。' : `总渗透体积 Vₜ ${formatVolume(total)} mL`);
             }
             if (outer !== null && total !== null) {
                 summary.push(total > outer
